@@ -1,6 +1,7 @@
 from pathlib import Path
 import re
 import pandas as pd
+import sqlite3
 Raw=Path("data/raw/HDFS_2k.log")
 print(Raw.exists())
 lines = Raw.read_text().splitlines()
@@ -28,3 +29,8 @@ df = pd.DataFrame(rows)
 print(df.head())
 print(df["level"].value_counts())
 print(df["block_id"].nunique())
+conn=sqlite3.connect("data/sentinelai.db")
+
+df.to_sql("logs",conn,if_exists="replace",index=False)
+print(pd.read_sql("SELECT COUNT(*) FROM logs",conn))
+conn.close()
