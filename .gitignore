@@ -12,3 +12,5 @@ venv/
 # Project
 .venv/
 data/
+
+models/
