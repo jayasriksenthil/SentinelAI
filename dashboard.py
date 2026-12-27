@@ -1,4 +1,3 @@
-"""SentinelAI dashboard: login, alerts, investigations and activity."""
 import os
 
 import pandas as pd
