@@ -5,6 +5,9 @@ import pandas as pd
 import requests
 import streamlit as st
 
+from monitor import demo_events, find_suspicious
+from summary import summarize
+
 API = os.getenv("API_URL", "http://127.0.0.1:8000")
 STATUSES = ["New", "Under Investigation", "Resolved", "False Positive"]
 
@@ -59,7 +62,7 @@ if "results" in st.session_state:
 
 names = ["Overview", "Investigate", "Model performance"]
 if user["role"] == "admin":
-    names.append("Activity")
+    names += ["Activity", "Login monitoring"]
 tabs = st.tabs(names)
 
 with tabs[0]:
@@ -81,10 +84,12 @@ with tabs[1]:
     st.write("**What pushed the model towards anomaly:**")
     for reason in str(alert["reasons"]).split(" | "):
         st.text(reason)
+    with st.expander("Incident summary (template)"):
+        st.text(summarize(alert))
     can_edit = user["role"] in ("admin", "analyst")
     status = st.selectbox("Status", STATUSES, index=STATUSES.index(alert["status"]),
                           key=f"status_{block}", disabled=not can_edit)
-    note = st.text_area("Note", value=alert["note"] or "", max_chars=1000,
+    note = st.text_area("Note", value="" if pd.isna(alert["note"]) else alert["note"], max_chars=1000,
                         key=f"note_{block}", disabled=not can_edit)
     if st.button("Save", disabled=not can_edit):
         call("PUT", f"/alerts/{block}", json={"status": status, "note": note})
@@ -106,3 +111,16 @@ if user["role"] == "admin":
         st.dataframe(pd.DataFrame(activity["changes"]), hide_index=True, width="stretch")
         st.subheader("Login attempts (UTC)")
         st.dataframe(pd.DataFrame(activity["logins"]), hide_index=True, width="stretch")
+    with tabs[4]:
+        source = st.radio("Data", ["App logins", "Demo data (generated)"], horizontal=True)
+        if source == "App logins":
+            events = pd.DataFrame(activity["logins"])
+        else:
+            events = demo_events()
+            st.warning("Generated demonstration data, not real logins.")
+        found = find_suspicious(events)
+        a, b = st.columns(2)
+        a.metric("Login attempts checked", len(events))
+        b.metric("Findings", len(found))
+        st.dataframe(found, hide_index=True, width="stretch")
+        st.caption("Rule-based flags to review. A flag does not prove an attack.")

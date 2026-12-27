@@ -33,7 +33,15 @@ Then start the app:
 
 Dashboard: http://127.0.0.1:8501. API docs: http://127.0.0.1:8000/docs.
 
+## Features
+
+Login with hashed passwords and roles, investigation notes and audit log, log upload,
+rule-based login monitoring (with generated demo data) and a template incident summary.
+
+Create a user with `python users.py`. Run tests with `pytest`.
+
 ## Limitations
 
-No login yet, so run it only on your own machine. Log upload, login monitoring,
-AI summaries and automated tests are not built yet.
+For local use only: there is no HTTPS. The incident summary is a template, not an AI model.
+Uploaded partial logs give unreliable scores, because the models learned from complete
+block histories. The Model performance table is typed in from one training run.
