@@ -1,8 +1,8 @@
 import pandas as pd
 import requests
 import streamlit as st
-
-API = "http://127.0.0.1:8000"
+import os
+API = os.getenv("API_URL", "http://127.0.0.1:8000")
 STATUSES = ["New", "Under Investigation", "Resolved", "False Positive"]
 
 st.title("SentinelAI")
