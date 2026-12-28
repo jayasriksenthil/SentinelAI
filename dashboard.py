@@ -1,3 +1,4 @@
+"""SentinelAI dashboard: login, alerts, investigations and activity."""
 import os
 
 import pandas as pd
@@ -15,7 +16,7 @@ st.set_page_config(page_title="SentinelAI", layout="wide")
 
 def call(method, path, auth=None, **kwargs):
     try:
-        response = requests.request(method, API + path, timeout=15,
+        response = requests.request(method, API + path, timeout=kwargs.pop("timeout", 15),
                                     auth=auth or st.session_state.get("auth"), **kwargs)
     except requests.RequestException:
         st.error("Cannot reach the API.")
